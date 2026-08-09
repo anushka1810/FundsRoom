@@ -3,6 +3,7 @@ import cors from 'cors';
 import authRoutes from './modules/auth/auth.routes';
 import customerRoutes from './modules/customers/customers.routes';
 import productRoutes from './modules/products/products.routes';
+import challanRoutes from './modules/challans/challans.routes';
 import { errorMiddleware } from './common/middlewares/error.middleware';
 
 const app = express();
@@ -16,6 +17,7 @@ app.get('/health', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/customers', customerRoutes);
 app.use('/products', productRoutes);
+app.use('/challans', challanRoutes);
 
 app.use(errorMiddleware);
 
