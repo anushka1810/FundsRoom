@@ -30,7 +30,7 @@ JWT_SECRET="your_super_secret_jwt_key"
 
 Create a `.env` file in the `frontend` folder:
 ```env
-VITE_API_URL="http://localhost:5000/api"
+VITE_API_BASE_URL="http://localhost:5000"
 ```
 
 ## Local Setup
@@ -39,32 +39,68 @@ VITE_API_URL="http://localhost:5000/api"
    - Frontend: `cd frontend && npm install`
 2. **Database Setup**:
    - `cd backend`
-   - `npx prisma db push` (To sync schema)
+   - `npx prisma migrate dev` (To sync schema)
    - `npx prisma db seed` (To insert test users and demo data)
 3. **Start Servers**:
    - Backend: `npm run dev` (Runs on port 5000)
    - Frontend: `npm run dev` (Runs on port 5173)
 
-## Test Credentials (Seed Data)
-The database contains the following test accounts (Password for all is `password123`):
-- **Admin**: `admin@minierp.com`
-- **Sales**: `sales@minierp.com`
-- **Warehouse**: `warehouse@minierp.com`
-- **Accounts**: `accounts@minierp.com`
+## Test Credentials
+
+| Role      | Email                  | Password     |
+|-----------|------------------------|--------------|
+| Admin     | admin@erp.com          | Password@123 |
+| Sales     | sales@erp.com          | Password@123 |
+| Warehouse | warehouse@erp.com      | Password@123 |
+| Accounts  | accounts@erp.com       | Password@123 |
 
 ## API Documentation (Endpoints)
-- `POST /api/auth/login` - Login
-- `GET /api/customers` - List customers
-- `POST /api/customers` - Create customer
-- `POST /api/customers/:id/follow-ups` - Add CRM note
-- `GET /api/products` - List products
-- `GET /api/products/low-stock` - Get low stock items
-- `GET /api/inventory/movements` - View stock history
-- `POST /api/inventory/movements` - Add stock (IN/OUT)
-- `GET /api/challans` - List challans
-- `POST /api/challans` - Create draft challan
-- `POST /api/challans/:id/confirm` - Confirm challan (reduces stock transactionally)
+- `POST /auth/login` - Login
+- `GET /customers` - List customers (paginated)
+- `POST /customers` - Create customer
+- `GET /customers/:id` - Get customer details with CRM notes
+- `PUT /customers/:id` - Update customer
+- `POST /customers/:id/notes` - Add CRM note
+- `GET /products` - List products (supports `?lowStockOnly=true`)
+- `POST /products` - Create product
+- `PUT /products/:id` - Update product
+- `GET /products/:id/stock-movements` - View stock history
+- `POST /products/:id/stock-movement` - Add stock (IN/OUT)
+- `GET /challans` - List challans
+- `POST /challans` - Create draft challan
+- `GET /challans/:id` - Get challan details
+- `PATCH /challans/:id/confirm` - Confirm challan (reduces stock transactionally)
+- `PATCH /challans/:id/cancel` - Cancel challan
 
 ## Known Limitations
-- The UI for creating a Challan (multi-step form) and editing records is mocked/simplified to meet MVP timeline.
-- Advanced pagination UI is not fully implemented on the frontend.
+- Accounts role currently has read-only dashboard access; a dedicated
+  financial reports view was not implemented due to time constraints.
+- No email/SMS notifications for low-stock alerts — low stock is only
+  visible via the filter on the Products page.
+- Customer duplicate detection (same mobile number) is not enforced at the
+  database level, only checked via search.
+- No pagination stress-tested beyond a small number of records; performance
+  with thousands of records has not been benchmarked.
+- Challan items cannot be edited after creation — a new draft must be
+  created if items were entered incorrectly.
+
+## Assumptions Made
+
+- GST number is optional for a customer, since not all retail customers
+  will have one.
+- Follow-up date is optional at customer creation and can be set later.
+- A challan's items must be finalized at creation; editing items after the
+  challan is created is not supported — a new draft challan should be
+  created instead.
+- Stock movements always require a reason, to maintain an audit trail.
+- Only Admin and Warehouse roles can create/edit products or log stock
+  movements; Sales and Accounts have read-only access to inventory.
+
+
+## Deployment
+
+| Layer      | Platform          | URL                                  |
+|------------|-------------------|--------------------------------------|
+| Frontend   | Vercel            | https://funds-room-olive.vercel.app/ |
+| Backend    | Render            | https://fundsroom-7wwd.onrender.com  |
+| Database   | Neon (PostgreSQL) | (private connection, not public)     |
