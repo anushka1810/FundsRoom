@@ -7,7 +7,16 @@ import challanRoutes from './modules/challans/challans.routes';
 import { errorMiddleware } from './common/middlewares/error.middleware';
 
 const app = express();
-app.use(cors());
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://your-app.vercel.app',
+  process.env.FRONTEND_URL
+].filter(Boolean) as string[];
+
+app.use(cors({
+  origin: allowedOrigins
+}));
 app.use(express.json());
 
 app.get('/health', (req, res) => {
