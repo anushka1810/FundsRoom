@@ -52,27 +52,36 @@ const ProductList: React.FC = () => {
   }, [fetchProducts]);
 
   return (
-    <div className="p-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-        <h1 className="text-2xl font-bold text-gray-800">Products & Inventory</h1>
+    <div className="w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Products & Inventory</h1>
+          <p className="text-slate-500 mt-1">Manage your product catalog and track inventory levels.</p>
+        </div>
         <button
           onClick={() => navigate('/products/new')}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-sm focus:ring-4 focus:ring-indigo-500/30 flex items-center justify-center gap-2"
         >
-          + Add Product
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+          Add Product
         </button>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200 flex flex-col md:flex-row gap-4 justify-between items-center">
-          <input
-            type="text"
-            placeholder="Search by name, SKU..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full md:w-1/3 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <label className="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="p-5 border-b border-slate-200 bg-white flex flex-col md:flex-row gap-4 justify-between items-center">
+          <div className="relative w-full md:w-96">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input
+              type="text"
+              placeholder="Search by name, SKU..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 focus:bg-white transition-all text-sm"
+            />
+          </div>
+          <label className="flex items-center space-x-2 text-sm font-medium text-slate-700 cursor-pointer p-2 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200">
             <input
               type="checkbox"
               checked={lowStockOnly}
@@ -80,40 +89,45 @@ const ProductList: React.FC = () => {
                 setLowStockOnly(e.target.checked);
                 setPage(1);
               }}
-              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
             />
             <span>Show low stock only</span>
           </label>
         </div>
 
-        {error && <div className="p-4 text-red-500 text-sm">{error}</div>}
+        {error && <div className="p-5 text-sm text-red-600 bg-red-50 border-b border-red-100">{error}</div>}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 text-gray-600 text-sm uppercase tracking-wider">
-                <th className="p-4 font-medium">Name</th>
-                <th className="p-4 font-medium">SKU</th>
-                <th className="p-4 font-medium">Category</th>
-                <th className="p-4 font-medium text-right">Unit Price</th>
-                <th className="p-4 font-medium text-right">Current Stock</th>
-                <th className="p-4 font-medium text-center">Actions</th>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-semibold">
+                <th className="p-4 pl-6">Name</th>
+                <th className="p-4">SKU</th>
+                <th className="p-4">Category</th>
+                <th className="p-4 text-right">Unit Price</th>
+                <th className="p-4 text-right">Current Stock</th>
+                <th className="p-4 text-center pr-6">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-gray-500">
-                    <div className="flex justify-center items-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                      <span className="ml-2">Loading...</span>
+                  <td colSpan={6} className="p-12 text-center text-slate-500">
+                    <div className="flex flex-col justify-center items-center gap-3">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                      <span className="text-sm font-medium">Loading products...</span>
                     </div>
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-gray-500">
-                    No products found.
+                  <td colSpan={6} className="p-12 text-center text-slate-500">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="w-16 h-16 mb-4 rounded-full bg-slate-50 flex items-center justify-center text-slate-400">
+                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                      </div>
+                      <span className="text-sm font-medium">No products found.</span>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -122,29 +136,33 @@ const ProductList: React.FC = () => {
                   return (
                     <tr
                       key={product.id}
-                      className="hover:bg-gray-50 transition-colors"
+                      className="hover:bg-slate-50 transition-colors group"
                     >
-                      <td className="p-4 text-gray-800 font-medium">
+                      <td className="p-4 pl-6 font-medium">
                         <button
                           onClick={() => navigate(`/products/${product.id}/edit`)}
-                          className="hover:text-blue-600 hover:underline"
+                          className="text-slate-900 group-hover:text-indigo-600 transition-colors"
                         >
                           {product.name}
                         </button>
                       </td>
-                      <td className="p-4 text-gray-600">{product.sku}</td>
-                      <td className="p-4 text-gray-600">{product.category || '-'}</td>
-                      <td className="p-4 text-gray-800 text-right font-medium">
+                      <td className="p-4 text-slate-600 font-mono text-sm">{product.sku}</td>
+                      <td className="p-4 text-slate-600">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                          {product.category || 'Uncategorized'}
+                        </span>
+                      </td>
+                      <td className="p-4 text-slate-900 text-right font-medium">
                         ₹{Number(product.unitPrice).toFixed(2)}
                       </td>
-                      <td className={`p-4 text-right font-bold ${isLowStock ? 'text-red-600' : 'text-green-600'}`}>
+                      <td className={`p-4 text-right font-bold ${isLowStock ? 'text-amber-600' : 'text-emerald-600'}`}>
                         {product.currentStock}
-                        {isLowStock && <span className="block text-xs font-normal opacity-80">(Low)</span>}
+                        {isLowStock && <span className="inline-block ml-1.5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-sm bg-amber-100 text-amber-700">Low</span>}
                       </td>
-                      <td className="p-4 text-center">
+                      <td className="p-4 pr-6 text-center">
                         <button
                           onClick={() => setSelectedProduct({ id: product.id, name: product.name })}
-                          className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded border border-gray-300 font-medium transition-colors"
+                          className="text-xs bg-white hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 font-medium transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-200"
                         >
                           Log Movement
                         </button>
@@ -159,21 +177,21 @@ const ProductList: React.FC = () => {
 
         {/* Pagination */}
         {!loading && totalPages > 1 && (
-          <div className="p-4 border-t border-gray-200 flex justify-between items-center">
+          <div className="p-4 border-t border-slate-200 flex justify-between items-center bg-slate-50">
             <button
               disabled={page === 1}
               onClick={() => setPage(p => p - 1)}
-              className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 text-gray-700 hover:bg-gray-50"
+              className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 text-slate-700 bg-white hover:bg-slate-50 text-sm font-medium shadow-sm transition-colors"
             >
               Previous
             </button>
-            <span className="text-gray-600 text-sm">
+            <span className="text-slate-600 text-sm font-medium">
               Page {page} of {totalPages}
             </span>
             <button
               disabled={page === totalPages}
               onClick={() => setPage(p => p + 1)}
-              className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 text-gray-700 hover:bg-gray-50"
+              className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 text-slate-700 bg-white hover:bg-slate-50 text-sm font-medium shadow-sm transition-colors"
             >
               Next
             </button>

@@ -99,33 +99,36 @@ const ChallanForm: React.FC = () => {
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-800">Create New Challan</h1>
+    <div className="w-full max-w-5xl mx-auto">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create New Challan</h1>
+          <p className="text-slate-500 mt-1">Select a customer and add products to create a delivery challan.</p>
+        </div>
         <button
           onClick={() => navigate('/challans')}
-          className="text-gray-600 hover:text-gray-800"
+          className="text-slate-600 hover:text-slate-900 font-medium px-4 py-2 rounded-lg hover:bg-slate-100 transition-colors"
         >
           Cancel
         </button>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
+          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-8">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
               Customer <span className="text-red-500">*</span>
             </label>
             <select
               value={formData.customerId}
               onChange={(e) => setFormData(prev => ({ ...prev, customerId: e.target.value }))}
-              className="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              className="w-full md:w-1/2 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all text-sm font-medium text-slate-900"
               required
             >
               <option value="">-- Select a Customer --</option>
@@ -135,18 +138,23 @@ const ChallanForm: React.FC = () => {
             </select>
           </div>
 
-          <div className="border-t border-gray-200 pt-6">
-            <h3 className="text-lg font-medium text-gray-800 mb-4">Line Items</h3>
+          <div className="border-t border-slate-100 pt-8">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-lg font-bold text-slate-900">Line Items</h3>
+              <div className="text-sm font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                Total Quantity: <span className="text-slate-900 font-bold ml-1">{runningTotalQuantity}</span>
+              </div>
+            </div>
             
             <div className="space-y-4">
               {formData.items.map((item, index) => (
-                <div key={index} className="flex flex-col md:flex-row gap-4 items-start md:items-end p-4 bg-gray-50 rounded-lg border border-gray-100">
+                <div key={index} className="flex flex-col md:flex-row gap-4 items-start md:items-end p-5 bg-slate-50 rounded-xl border border-slate-200/60 relative group transition-all hover:border-blue-200 hover:bg-blue-50/30">
                   <div className="flex-1 w-full">
-                    <label className="block text-xs font-medium text-gray-500 mb-1">Product</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Product</label>
                     <select
                       value={item.productId}
                       onChange={(e) => handleItemChange(index, 'productId', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white"
+                      className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all text-sm font-medium text-slate-900"
                       required
                     >
                       <option value="">-- Select Product --</option>
@@ -156,13 +164,13 @@ const ChallanForm: React.FC = () => {
                     </select>
                   </div>
                   <div className="w-full md:w-32">
-                    <label className="block text-xs font-medium text-gray-500 mb-1">Quantity</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Quantity</label>
                     <input
                       type="number"
                       min="1"
                       value={item.quantity}
                       onChange={(e) => handleItemChange(index, 'quantity', parseInt(e.target.value) || 0)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all text-sm font-medium text-slate-900"
                       required
                     />
                   </div>
@@ -171,36 +179,40 @@ const ChallanForm: React.FC = () => {
                       type="button"
                       onClick={() => handleRemoveItem(index)}
                       disabled={formData.items.length <= 1}
-                      className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-md disabled:opacity-50 transition-colors"
+                      className="px-3 py-2.5 text-red-600 hover:bg-red-100 rounded-lg disabled:opacity-30 disabled:hover:bg-transparent transition-colors text-sm font-medium flex items-center justify-center min-w-[44px]"
+                      title="Remove Item"
                     >
-                      Remove
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 flex justify-between items-center">
+            <div className="mt-6">
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors"
+                className="text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors flex items-center gap-1.5 px-2 py-1 rounded hover:bg-blue-50"
               >
-                + Add Another Item
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+                Add Another Item
               </button>
-              <div className="text-gray-800 font-medium bg-gray-100 px-4 py-2 rounded-lg">
-                Total Quantity: {runningTotalQuantity}
-              </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-gray-200">
+          <div className="pt-8 border-t border-slate-100 flex justify-end">
             <button
               type="submit"
               disabled={saving}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-6 rounded-xl transition-all shadow-sm focus:ring-4 focus:ring-blue-500/30 disabled:opacity-50 min-w-[160px] flex justify-center"
             >
-              {saving ? 'Creating Challan...' : 'Create Challan'}
+              {saving ? (
+                <span className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  Creating...
+                </span>
+              ) : 'Create Challan'}
             </button>
           </div>
         </form>
