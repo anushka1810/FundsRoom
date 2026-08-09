@@ -1,29 +1,37 @@
 import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import type { Role } from '../types/auth';
 
 interface ProtectedRouteProps {
-  allowedRoles?: string[];
+  children: React.ReactNode;
+  allowedRoles?: Role[];
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
   const { user, token, isLoading } = useAuth();
+  const location = useLocation();
 
   if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen bg-gray-50 text-gray-600">Loading...</div>;
+  }
+
+  if (!token || !user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      <div className="flex items-center justify-center h-full">
+        <div className="p-8 text-center bg-white rounded-lg shadow-sm border border-gray-100">
+          <h2 className="mb-2 text-2xl font-bold text-red-600">Not Authorized</h2>
+          <p className="text-gray-600">You don't have permission to access this module.</p>
+        </div>
       </div>
     );
   }
 
-  if (!token || !user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <Outlet />;
+  return <>{children}</>;
 };
+
+export default ProtectedRoute;
