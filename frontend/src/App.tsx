@@ -16,13 +16,7 @@ import ChallanList from './pages/challans/ChallanList';
 import ChallanForm from './pages/challans/ChallanForm';
 import ChallanDetail from './pages/challans/ChallanDetail';
 
-// Placeholder components
-const Dashboard = () => (
-  <div className="p-6 bg-white rounded-lg shadow-sm border border-slate-200">
-    <h2 className="text-xl font-semibold text-slate-800">Coming soon &mdash; Dashboard</h2>
-    <p className="mt-2 text-slate-500">Overview metrics will be displayed here.</p>
-  </div>
-);
+import Dashboard from './pages/Dashboard';
 
 const App = () => {
   return (
